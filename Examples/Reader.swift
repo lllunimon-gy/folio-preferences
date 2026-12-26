@@ -64,7 +64,7 @@ final class Reader: ObservableObject {
 
     @Published private(set) var value = ReadingStyle()
     @Published private(set) var status = "默认样式"
-    @Published private(set) var lastChange = "尚未修改"
+    @Published private(set) var lastChange = "本次尚未修改"
     @Published private(set) var issue: String?
     @Published private(set) var legacySize: Int?
     @Published private(set) var pendingMigration = false

@@ -151,7 +151,7 @@ extension SettingsTests {
         try store.set(size, for: old, ifUnchanged: target)
         XCTAssertEqual(try store.read(old).value, 22)
         XCTAssertThrowsError(try store.set(17, for: old, ifUnchanged: target))
-        XCTAssertEqual(legacy.number(forKey: "font"), 22)
+        XCTAssertEqual(legacy.number(forKey: "font")?.intValue, 22)
     }
 
     func testUpdateTransformErrorIsNeverRetriedAsAnInternalConflict() throws {
