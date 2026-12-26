@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="1024" height="1024">
+  <title>Folio · gy</title>
+  <defs>
+    <linearGradient id="base" x1="0.12" y1="0" x2="0.8" y2="1">
+      <stop stop-color="#1c8776"/>
+      <stop offset="1" stop-color="#0a3437"/>
+    </linearGradient>
+  </defs>
+  <rect width="128" height="128" fill="url(#base)"/>
+  <path d="M24 65 Q37 54 60 66 L60 105 Q42 92 24 96 Z" fill="#76d7ba"/>
+  <path d="M104 38 Q83 37 68 51 L68 104 Q84 91 104 92 Z" fill="#bbeed9"/>
+  <path d="M25 33 Q41 33 57 43 C60 45 61 46 61 51 L61 95 Q45 85 25 84 Q22 84 22 81 L22 36 Q22 33 25 33Z" fill="#fff9df"/>
+  <path d="M72 40 Q82 28 95 24 Q97 23 97 26 L97 73 Q81 77 70 90 L68 93 V47 Q68 44 72 40Z" fill="#fff9df"/>
+  <path d="M35 31 Q41 32 47 34 L47 63 L41 57 L35 60Z" fill="#ffab61"/>
+</svg>
