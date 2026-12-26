@@ -73,7 +73,7 @@ final class Reader: ObservableObject {
         self.laboratory = laboratory
         let stage = ProcessInfo.processInfo.environment["FOLIO_SMOKE"]
         let name = laboratory ? "laboratory" : (stage == nil ? "reader" : "relaunch")
-        let defaults = UserDefaults(suiteName: "dev.gy.folio.example") ?? .standard
+        let defaults = UserDefaults.standard
         self.defaults = defaults
         namespace = name
         store = Preferences(defaults: defaults, namespace: name)
@@ -131,7 +131,7 @@ final class Reader: ObservableObject {
         attempt {
             try store.set(preview.value, for: Self.key, ifUnchanged: preview)
             inspect()
-            lastChange = "已确认升级"
+            status = "已确认升级 · v2"
         }
     }
 

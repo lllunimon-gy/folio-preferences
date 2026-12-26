@@ -129,3 +129,38 @@ final class SettingsTests: XCTestCase {
         XCTAssertEqual(try store.read(key).value, completed)
     }
 }
+
+extension SettingsTests {
+    func testForeignPreviewAndWrongTypeCannotBeMistakenForAbsence() throws {
+        let missing = try store.preview(old)
+        let other = Preferences(defaults: defaults, namespace: "reader")
+        XCTAssertThrowsError(try other.set(18, for: old, ifUnchanged: missing))
+        defaults.set("unexpected", forKey: "folio.swift.6:reader.font")
+        XCTAssertThrowsError(try store.set(20, for: old, ifUnchanged: missing))
+        XCTAssertEqual(defaults.string(forKey: "folio.swift.6:reader.font"), "unexpected")
+        try store.set(19, for: old)
+        XCTAssertEqual(try store.read(old).value, 19)
+    }
+
+    func testObjectiveCImportCopiesOnlyIntoAnEmptyTarget() throws {
+        let legacy = FLPreferences(defaults: defaults, namespace: "reader")
+        legacy.setNumber(22, forKey: "font")
+        let target = try store.preview(old)
+        XCTAssertNil(target.storedVersion)
+        let size = try XCTUnwrap(legacy.number(forKey: "font")).intValue
+        try store.set(size, for: old, ifUnchanged: target)
+        XCTAssertEqual(try store.read(old).value, 22)
+        XCTAssertThrowsError(try store.set(17, for: old, ifUnchanged: target))
+        XCTAssertEqual(legacy.number(forKey: "font"), 22)
+    }
+
+    func testUpdateTransformErrorIsNeverRetriedAsAnInternalConflict() throws {
+        var attempts = 0
+        XCTAssertThrowsError(try store.update(old) { _ in
+            attempts += 1
+            throw PreferenceError.writeConflict
+        })
+        XCTAssertEqual(attempts, 1)
+        XCTAssertEqual(try store.read(old).origin, .defaultValue)
+    }
+}
