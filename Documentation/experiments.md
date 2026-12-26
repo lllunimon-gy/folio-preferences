@@ -1,20 +1,23 @@
-# 三个可复现练习
+# 阅读页实验
 
-## 1. 一个真实迁移
+用 Xcode 打开 `Examples/FolioExample.xcodeproj`，运行 FolioExample。所有破坏性实验都留在“迁移与恢复实验”的独立空间。
 
-运行示例“写入 v1”，再点“读取 v2”。字号应保留，新增主题应使用迁移值。
-第二次读取应显示 stored 而非 migrated。把迁移输出改为非法 JSON，旧版本应仍可读。
-对应测试：testMigrationCommitsOnlyAfterSuccessfulDecode、testInvalidMigrationPreservesOldValue。
+## 一次升级
 
-## 2. 一次回滚
+先把阅读页改为夜读、24 pt。进入实验页，点“写入 v1 并预览”。观察到 20 pt 和候选主题，状态仍然是 v1。返回再进入，仍然需要确认。确认升级后再次进入，状态应为已存储 v2。回到阅读页应仍为夜读、24 pt。
 
-先用 version=2 写入，再用 version=1 的 key 读取。记录 futureVersion，而不是覆盖默认值。
-练习：设计一个只读降级策略，说明为什么不直接删除未知字段。验收：重新升级后数据未损坏。
+对照 `testPreviewTransformsButDoesNotCommitOrNotify` 和 `testReentrantMigrationReadsSiblingAndCannotReplaceNewValue`。在第二个测试中给提交点加断点，观察较晚到达的 23 为什么不会变回 30。
 
-## 3. 一次线程问题
+## 修复一个坏值
 
-将 observe 的队列换成后台队列。回调中读取相同 key，应正常返回。
-再移除观察者，解释已经排队的回调为何仍可能执行。
-练习：给一个业务观察者增加 generation，忽略页面退出后的旧回调。
+在实验页注入损坏数据。页面保留最后一份可显示的预览，禁用编辑。重新预览仍报错，复位后恢复默认样式。试着让迁移返回合法 JSON、字号 101。此时数据可以解码，仍然会因 `invalidValue` 拒绝写回。
 
-真机实验：修改设置后强制退出并重启。记录观察结果，但不要由一次成功推导出抗断电保证。
+## 从 Objective-C 导入
+
+准备旧字号，观察目标已有值时导入不可用。复位实验样式，再确认导入。字号变成 22，旧值仍然存在。重复进入后不能再次导入到已有配置。
+
+## 并发与重启
+
+运行 `swift test --filter SettingsTests`。并发自增测试按成功提交次数核对最终值，允许三个尝试都冲突。将观察队列暂停、写入、取消订阅、恢复队列，检查等待投递的事件被丢弃。
+
+在设备上改变设置，正常退到后台再启动，随后对比修改后立刻结束进程的情况。记录系统版本、退出方式、保存与退出的时间差。即使多次保留也不能据此推断抗断电能力。

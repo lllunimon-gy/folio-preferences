@@ -34,6 +34,9 @@ def device():
         raise RuntimeError("Install an iOS Simulator runtime with an available iPhone")
     _, _, name, model, runtime = max(candidates)
     print("Simulator", name, runtime, flush=True)
+    if os.environ.get("GITHUB_ACTIONS") == "true":
+        # Use a pre-provisioned device only on the ephemeral CI host.
+        return next(row["udid"] for row in devices[runtime] if row["name"] == name)
     return sim("create", "Folio-" + uuid.uuid4().hex[:8], model, runtime)
 
 
@@ -87,7 +90,8 @@ def main():
     OUTPUT.mkdir(exist_ok=True)
     udid = device()
     try:
-        sim("bootstatus", udid, "-b")
+        sim("boot", udid)
+        subprocess.run(["xcrun", "simctl", "bootstatus", udid, "-b"], check=True, timeout=480)
         sim("status_bar", udid, "override", "--time", "9:41", "--batteryState", "charged", "--batteryLevel", "100")
         sim("install", udid, str(APP))
         seed = launch(udid, "seed")
@@ -96,7 +100,8 @@ def main():
         verify(seed, reopened)
         print("Folio relaunch: PASS")
     finally:
-        sim("delete", udid)
+        if os.environ.get("GITHUB_ACTIONS") != "true":
+            sim("delete", udid)
 
 
 if __name__ == "__main__":
