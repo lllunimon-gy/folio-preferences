@@ -8,7 +8,8 @@ let package = Package(
     targets: [
 
         .target(name: "FolioObjC", publicHeadersPath: "include"),
-        .target(name: "Folio", dependencies: ["FolioObjC"]),
+        .target(name: "Folio", dependencies: ["FolioObjC"],
+                resources: [.copy("PrivacyInfo.xcprivacy")]),
 
         .testTarget(name: "FolioTests", dependencies: ["Folio"])
     ]
